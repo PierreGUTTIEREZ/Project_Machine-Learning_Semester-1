@@ -28,6 +28,20 @@ Agathe Coignard
 
 Les transformations qui apprennent des paramètres (imputation, standardisation, ACP) sont ajustées **sur le train uniquement**, puis appliquées au test.
 
+## Résultats
+
+Les deux notebooks comparent 4 modèles (k-NN, régression logistique, Random Forest, réseau de neurones PyTorch), chacun avec ou sans ACP (90 % de la variance). Les hyperparamètres et le nombre de features sont choisis par validation croisée sur le train. Le choix final repose sur une métrique adaptée au coût des erreurs, puis il est vérifié sur l'ensemble de test.
+
+| Dataset | Métrique retenue | Modèle choisi | Résultat sur le test |
+|---|---|---|---|
+| **Spambase** | précision et nombre de faux positifs (un vrai e-mail classé en spam est l'erreur la plus gênante) | **Random Forest**, 40 features, sans ACP | accuracy 94,1 %, précision 94,1 %, rappel 90,8 %, 19 faux positifs sur le test (21 à 32 pour les autres modèles) |
+| **Diabetes** | F2, qui privilégie le rappel (rater un diabétique est l'erreur la plus grave) | **Régression logistique** pondérée (`class_weight="balanced"`), 21 features | F2 = 0,595 et rappel de 76 %, contre un F2 de 0,431 pour le Random Forest et au plus 0,17 pour le k-NN et le réseau |
+
+Ce qu'on en retient :
+
+- **Spambase :** les scores de validation croisée et de test sont très proches (93,7 % contre 94,1 % d'accuracy), donc pas de sur-apprentissage visible. L'ACP aide un peu le k-NN et la régression logistique, pas le Random Forest.
+- **Diabetes :** l'accuracy est trompeuse. Répondre toujours « non diabétique » donne déjà 84,7 %, et les modèles les plus « précis » (k-NN, réseau, environ 85 %) ratent plus de 80 % des diabétiques. Le F2 de la régression logistique est le même en validation croisée et sur le test (0,595).
+
 ## Structure du dépôt
 
 ```
